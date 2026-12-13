@@ -1,4 +1,4 @@
-//! Ribbon and empty panel only. No lesson operations, grading or progress storage.
+//! Ribbon and lesson navigation presentation. No lesson operations, grading or progress storage.
 use craft::menu::ribbon::{RibbonGroup, RibbonRow};
 use egui::{Align, Layout, RichText, Ui, vec2};
 
@@ -17,11 +17,15 @@ pub(crate) struct ProgressView {
     pub target: Option<u32>,
 }
 
+#[derive(Default, Clone, Copy, PartialEq, Eq)]
+enum Screen { #[default] Empty, List, Detail }
+
 #[derive(Default)]
 pub(crate) struct QuestUi {
     pub visible: bool,
     pub collapsed: bool,
     pub progress: Option<ProgressView>,
+    screen: Screen,
     logo: Option<egui::TextureHandle>,
     logo_error: Option<String>,
 }
@@ -50,9 +54,10 @@ pub(crate) fn ribbon(row: &mut RibbonRow<'_>, state: &mut QuestUi) {
     row.group(RibbonGroup::new("uda-navigation", "", crate::icons::spec("readMode")), |ui| {
         t::scope(ui, |ui| {
             ui.horizontal(|ui| {
-                if navigation(ui, "Danh sách bài", Icon::Book, true, state.visible && !state.collapsed).clicked() && !ui.is_sizing_pass() {
+                if navigation(ui, "Danh sách bài", Icon::Book, true, state.visible && !state.collapsed && state.screen == Screen::List).clicked() && !ui.is_sizing_pass() {
                     state.visible = true;
                     state.collapsed = false;
+                    state.screen = Screen::List;
                 }
                 for (label, icon) in [("Xem mẫu", Icon::Play), ("Làm theo", Icon::Pointer), ("Thử thách", Icon::Trophy)] {
                     navigation(ui, label, icon, false, false).on_disabled_hover_text("Chọn bài học để sử dụng chế độ này.");
@@ -112,8 +117,9 @@ pub(crate) fn panel(ui: &mut Ui, state: &mut QuestUi) {
                     .frame(egui::Frame::new().fill(t::background())).show(ui, |ui| {
                         components::footer(ui, |ui| {
                             ui.with_layout(Layout::top_down_justified(Align::Center), |ui| {
-                                components::action(ui, "Danh sách bài", components::ActionStyle::Primary, false)
-                                    .on_disabled_hover_text("Danh sách bài học chưa sẵn sàng.");
+                                if state.screen != Screen::List && components::action(ui, "Danh sách bài", components::ActionStyle::Primary, true).clicked() {
+                                    state.screen = Screen::List;
+                                }
                             });
                         });
                     });
@@ -127,12 +133,31 @@ pub(crate) fn panel(ui: &mut Ui, state: &mut QuestUi) {
                                 ui.horizontal(|ui| {
                                     let (rect, _) = ui.allocate_exact_size(vec2(t::icon(), t::icon()), egui::Sense::hover());
                                     icons::paint(ui.painter(), rect, Icon::Book, t::primary());
-                                    components::section_header(ui, "Bài học", "Chưa chọn bài học");
+                                    ui.vertical(|ui| {
+                                        let (title, subtitle) = match state.screen {
+                                            Screen::Empty => ("Bài học", "Chưa chọn bài học"),
+                                            Screen::List => ("Danh sách bài học", "Tin học văn phòng – Microsoft Word"),
+                                            Screen::Detail => ("Bài minh họa: Định dạng tiêu đề", "Buổi 1 • Xem trước giao diện"),
+                                        };
+                                        ui.label(RichText::new(title).size(t::panel_title()).strong().color(t::text()));
+                                        ui.label(RichText::new(subtitle).size(t::supporting()).color(t::muted()));
+                                    });
                                 });
                             });
                         });
                     });
                 egui::ScrollArea::vertical().id_salt("uda-empty-scroll").auto_shrink([false, false]).show(ui, |ui| {
+                    match state.screen {
+                        Screen::List => {
+                            if super::roadmap::list(ui) { state.screen = Screen::Detail; }
+                            return;
+                        }
+                        Screen::Detail => {
+                            super::roadmap::detail(ui);
+                            return;
+                        }
+                        Screen::Empty => {}
+                    }
                     ui.set_min_height(ui.available_height());
                     ui.add_space((ui.available_height() * 0.16).max(t::space()));
                     ui.vertical_centered(|ui| {
