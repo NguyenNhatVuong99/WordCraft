@@ -61,15 +61,17 @@ pub(crate) fn ribbon(row: &mut RibbonRow<'_>, state: &mut QuestUi) {
     });
     row.group(RibbonGroup::new("uda-progress", "", crate::icons::spec("readMode")), |ui| {
         t::scope(ui, |ui| {
-            ui.set_width(200.0);
+            ui.set_width(180.0);
+            ui.with_layout(Layout::top_down(Align::Min), |ui| {
             if let Some(progress) = &state.progress {
                 ui.label(RichText::new(format!("Lv. {}", progress.level)).size(t::LESSON_TITLE).strong().color(t::PRIMARY));
                 components::progress(ui, progress.xp, progress.target);
             } else {
-                ui.label(RichText::new("Level / XP").strong());
+                ui.label(RichText::new("Level / XP").strong().color(t::TEXT));
                 ui.label(RichText::new("Chưa khởi tạo").color(t::MUTED));
-                ui.add_enabled(false, egui::ProgressBar::new(0.0).text("Chưa có dữ liệu"));
+                ui.label(RichText::new("Chưa có dữ liệu").size(t::SUPPORTING).color(t::MUTED));
             }
+            });
         });
     });
 }
@@ -80,9 +82,9 @@ fn navigation(ui: &mut Ui, label: &str, icon: Icon, enabled: bool, selected: boo
     ui.style_mut().visuals.widgets.hovered.weak_bg_fill = t::SOFT_GREEN;
     let response = ui.add_enabled(
         enabled,
-        egui::Button::new(RichText::new(format!("\n\n{label}")).size(t::BODY).strong())
+        egui::Button::new(RichText::new(format!("\n\n{label}")).size(t::BODY).strong().color(if enabled { t::TEXT } else { t::MUTED }))
             .selected(selected)
-            .min_size(vec2(110.0, 76.0)),
+            .min_size(vec2(92.0, 70.0)),
     );
     let rect = egui::Rect::from_center_size(egui::pos2(response.rect.center().x, response.rect.top() + 22.0), vec2(t::ICON, t::ICON));
     icons::paint(ui.painter(), rect, icon, if enabled { t::PRIMARY } else { t::MUTED });
@@ -99,7 +101,7 @@ pub(crate) fn panel(ui: &mut Ui, state: &mut QuestUi) {
         .show(ui, |ui| {
             t::scope(ui, |ui| {
                 if state.collapsed {
-                    if ui.button("‹").on_hover_text("Mở UDA Quest").clicked() {
+                    if ui.button(RichText::new("‹").color(t::PRIMARY)).on_hover_text("Mở UDA Quest").clicked() {
                         state.collapsed = false;
                     }
                     return;
@@ -117,7 +119,7 @@ pub(crate) fn panel(ui: &mut Ui, state: &mut QuestUi) {
                 egui::Panel::top("uda-quest-header").resizable(false)
                     .frame(egui::Frame::new().fill(t::SOFT_GREEN).inner_margin(t::SPACE)).show(ui, |ui| {
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                            if ui.button("›").on_hover_text("Thu gọn UDA Quest").clicked() {
+                            if ui.button(RichText::new("›").color(t::PRIMARY)).on_hover_text("Thu gọn UDA Quest").clicked() {
                                 state.collapsed = true;
                             }
                             ui.with_layout(Layout::top_down(Align::Min), |ui| {
@@ -131,12 +133,12 @@ pub(crate) fn panel(ui: &mut Ui, state: &mut QuestUi) {
                     });
                 egui::ScrollArea::vertical().id_salt("uda-empty-scroll").auto_shrink([false, false]).show(ui, |ui| {
                     ui.set_min_height(ui.available_height());
-                    ui.add_space((ui.available_height() * 0.2).max(t::SPACE));
+                    ui.add_space((ui.available_height() * 0.16).max(t::SPACE));
                     ui.vertical_centered(|ui| {
                         empty_illustration(ui);
                         ui.add_space(t::PADDING as f32);
-                        ui.label(RichText::new("Chọn một bài học để bắt đầu").size(t::LESSON_TITLE).strong());
-                        ui.label(RichText::new("Xem danh sách bài và lựa chọn nội dung bạn muốn thực hành.").size(t::BODY).color(t::MUTED));
+                        ui.label(RichText::new("Chọn một bài học để bắt đầu").size(t::LESSON_TITLE).strong().color(t::TEXT));
+                        ui.add(egui::Label::new(RichText::new("Xem danh sách bài và lựa chọn nội dung bạn muốn thực hành.").size(t::BODY).color(t::MUTED)).wrap());
                     });
                 });
             });
