@@ -1,1 +1,1 @@
-Windows test build 03: runtime theme and logo overrides, compiled dependency cache, timing report.
+Windows test build 04: P3.06 roadmap and mockup sample detail, no learning engine or fabricated progress.
