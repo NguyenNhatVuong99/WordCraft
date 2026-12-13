@@ -59,7 +59,6 @@ jobs:
         shell: pwsh
         run: |
           Write-Host "Compiled cache exact hit: ${{ steps.compiled-cache.outputs.cache-hit }}"
-          Write-Host "Matched cache key: ${{ steps.compiled-cache.outputs.cache-matched-key }}"
           Get-ChildItem target -ErrorAction SilentlyContinue
       - name: Build test executable
         shell: pwsh
@@ -78,6 +77,7 @@ jobs:
           $out = 'target/x86_64-pc-windows-msvc/debug'
           New-Item -ItemType Directory -Force -Path artifact | Out-Null
           Copy-Item "$out/wordcraft.exe" artifact/UDAQuest.exe
+          Copy-Item resources artifact/resources -Recurse -Force
           Get-ChildItem $out -Filter '*.dll' -File | Copy-Item -Destination artifact
           foreach ($name in @('LICENSE','LICENSE-MIT','LICENSE-APACHE','NOTICE','ATTRIBUTION.md')) {
             if (Test-Path $name -PathType Leaf) { Copy-Item $name artifact }
