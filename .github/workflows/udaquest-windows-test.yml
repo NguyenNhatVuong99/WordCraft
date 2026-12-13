@@ -1,0 +1,59 @@
+name: UDA Quest - Windows Test Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: udaquest-windows-test
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+      RUSTFLAGS: "-C target-feature=+crt-static"
+      WORDCRAFT_REQUIRE_WINRES: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Rust
+        shell: pwsh
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal
+          rustup override set 1.99.1
+          rustc -V
+          cargo -V
+      - name: Cache Cargo dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: ${{ runner.os }}-udaquest-cargo-${{ hashFiles('Cargo.lock') }}
+      - name: Build test executable
+        shell: pwsh
+        run: cargo build --locked -p wordcraft --bin wordcraft --target x86_64-pc-windows-msvc --config profile.dev.debug=0 --timings
+      - name: Collect test files
+        shell: pwsh
+        run: |
+          $out = 'target/x86_64-pc-windows-msvc/debug'
+          New-Item -ItemType Directory -Force -Path artifact | Out-Null
+          Copy-Item "$out/wordcraft.exe" artifact/UDAQuest.exe
+          Get-ChildItem $out -Filter '*.dll' -File | Copy-Item -Destination artifact
+          foreach ($name in @('LICENSE','LICENSE-MIT','LICENSE-APACHE','NOTICE','ATTRIBUTION.md')) {
+            if (Test-Path $name -PathType Leaf) { Copy-Item $name artifact }
+          }
+          "Commit: $env:GITHUB_SHA" | Set-Content artifact/BUILD_INFO.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UDAQuest-Windows-Test
+          path: artifact/
+          if-no-files-found: error
+          retention-days: 7
