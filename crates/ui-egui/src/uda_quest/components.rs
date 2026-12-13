@@ -11,12 +11,14 @@ pub enum ActionStyle {
 }
 
 pub fn action(ui: &mut Ui, label: &str, kind: ActionStyle, enabled: bool) -> Response {
-    let (fill, ink, border) = match kind {
+    let (fill, ink, border) = if !enabled {
+        (t::SURFACE, t::MUTED, t::BORDER)
+    } else { match kind {
         ActionStyle::Primary => (t::ACCENT, Color32::WHITE, t::ACCENT),
         ActionStyle::Confirm => (t::PRIMARY, Color32::WHITE, t::PRIMARY),
         ActionStyle::Secondary => (t::BACKGROUND, t::TEXT, t::PRIMARY),
         ActionStyle::Ghost => (t::SOFT_GREEN, t::TEXT, t::SOFT_GREEN),
-    };
+    }};
     ui.scope(|ui| {
         let style = ui.style_mut();
         style.visuals.override_text_color = None;
@@ -28,7 +30,7 @@ pub fn action(ui: &mut Ui, label: &str, kind: ActionStyle, enabled: bool) -> Res
             widget.bg_stroke = egui::Stroke::new(1.0, border);
             widget.fg_stroke.color = ink;
         }
-        ui.add_enabled(enabled, egui::Button::new(RichText::new(label).size(t::BODY).strong()).min_size(egui::vec2(0.0, t::ACTION_HEIGHT)))
+        ui.add_enabled(enabled, egui::Button::new(RichText::new(label).size(t::BODY).strong().color(ink)).min_size(egui::vec2(0.0, t::ACTION_HEIGHT)))
     })
     .inner
 }
@@ -155,14 +157,13 @@ pub fn step(ui: &mut Ui, number: usize, title: &str, description: &str, state: S
 
 pub fn section_header(ui: &mut Ui, title: &str, subtitle: &str) {
     egui::Frame::new().fill(t::SOFT_GREEN).inner_margin(t::PADDING).show(ui, |ui| {
-        ui.label(RichText::new(title).size(t::PANEL_TITLE).strong());
+        ui.label(RichText::new(title).size(t::PANEL_TITLE).strong().color(t::TEXT));
         ui.label(RichText::new(subtitle).size(t::SUPPORTING).color(t::MUTED));
     });
 }
 
 /// Caller places this after its bounded ScrollArea, keeping actions outside scrolling content.
 pub fn footer<R>(ui: &mut Ui, render: impl FnOnce(&mut Ui) -> R) -> egui::InnerResponse<R> {
-    ui.separator();
     egui::Frame::new().fill(t::BACKGROUND).inner_margin(t::PADDING).show(ui, render)
 }
 
