@@ -139,6 +139,9 @@ impl WordApp {
                     crate::canvas::empty_state(app, ui);
                     return;
                 }
+                if !app.session.view.read_mode && !app.session.view.focus_mode && !app.session.view.full_screen_view {
+                    crate::uda_quest::integration::panel(ui, &mut app.chrome.quest);
+                }
                 panes::show(app, ui, |ui, _cx, app| {
                     if app.session.md_source.is_some() {
                         crate::md_source::show(app, ui);

@@ -121,6 +121,9 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) -> RibbonOutput<String> {
     let user_tabs = app.session.ribbon.tabs().into_owned();
     let mut names: Vec<(String, bool)> = vec![("File".to_string(), false)];
     names.extend(user_tabs.iter().filter(|e| !e.hidden).map(|e| (e.name.clone(), e.custom)));
+    if !names.iter().any(|(name, _)| name == crate::uda_quest::integration::TAB) {
+        names.push((crate::uda_quest::integration::TAB.to_owned(), false));
+    }
     for ct in contextual_tabs(&app.session) {
         if ct == "Outlining" {
             names.insert(1.min(names.len()), (ct.to_string(), false));
@@ -185,6 +188,10 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) -> RibbonOutput<String> {
         .look(RIBBON_LOOK)
         .launcher_icon(IconId::new("launcher"))
         .show(ui, |row, key| {
+            if key == crate::uda_quest::integration::TAB {
+                crate::uda_quest::integration::ribbon(row, &mut app.chrome.quest);
+                return;
+            }
             let entry = user_tabs.iter().find(|e| e.name == *key);
             match entry {
                 // Every tab hidden: nothing to show.
@@ -208,6 +215,10 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) -> RibbonOutput<String> {
         && tab != app.ui.tab
     {
         let _ = app.run("ui.tab", json!({"tab": tab}));
+        if tab == crate::uda_quest::integration::TAB {
+            app.chrome.quest.visible = true;
+            app.chrome.quest.collapsed = false;
+        }
         // A click on a tab name keeps typing in the document (#1093): the press moves focus off the page when the pass
         // ends, so the page takes the keyboard back after it. A tab reached with the keys keeps it, and File's page has
         // its own focus.

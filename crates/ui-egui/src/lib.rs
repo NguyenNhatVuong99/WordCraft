@@ -79,6 +79,7 @@ pub mod table_resize;
 pub mod theme;
 mod undo_marks;
 pub mod updates_ui;
+pub mod uda_quest;
 pub mod widgets;
 pub mod window_geometry;
 mod window_ui;

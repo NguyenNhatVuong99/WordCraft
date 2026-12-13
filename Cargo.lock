@@ -8911,6 +8911,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "wordcraft-uda-quest"
+version = "0.21.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "wordcraft-engine",
+]
+
+[[package]]
 name = "wordcraft-ui-egui"
 version = "0.21.0"
 dependencies = [

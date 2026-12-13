@@ -14,6 +14,8 @@ pub(crate) mod title_bar;
 /// the window state so a popup stays open across passes.
 #[derive(Default)]
 pub(crate) struct ChromeOpen {
+    /// Quest presentation belongs to this window, alongside its ribbon state.
+    pub(crate) quest: crate::uda_quest::integration::QuestUi,
     /// The Undo drop-down.
     pub(crate) undo: bool,
     /// The actions marked in the open Undo drop-down; back to none whenever the drop-down is closed.
@@ -353,7 +355,8 @@ impl WordApp {
     /// Version stamp for `AppShell`'s `ribbon` / `ribbonDrop` slots (`None` when dropped down, Backstage, or Keytips are active).
     pub(crate) fn ribbon_slot_version(&self) -> Option<u64> {
         use std::hash::{Hash as _, Hasher as _};
-        if self.ribbon_dropped || self.ui.backstage || self.keytips_active || !self.dialog_host.is_empty() {
+        if self.ui.tab == crate::uda_quest::integration::TAB
+            || self.ribbon_dropped || self.ui.backstage || self.keytips_active || !self.dialog_host.is_empty() {
             return None;
         }
         let mut h = std::collections::hash_map::DefaultHasher::new();
