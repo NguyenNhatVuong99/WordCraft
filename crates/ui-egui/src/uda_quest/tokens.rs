@@ -38,6 +38,15 @@ pub fn scope<R>(ui: &mut Ui, render: impl FnOnce(&mut Ui) -> R) -> egui::InnerRe
         style.spacing.item_spacing = egui::vec2(GAP, SPACE);
         style.spacing.button_padding = egui::vec2(GAP, SPACE);
         style.visuals.selection.stroke.color = PRIMARY;
+        style.visuals.widgets.noninteractive.fg_stroke.color = TEXT;
+        style.visuals.widgets.inactive.fg_stroke.color = TEXT;
+        style.visuals.widgets.hovered.fg_stroke.color = TEXT;
+        style.visuals.widgets.active.fg_stroke.color = TEXT;
+        style.visuals.widgets.open.fg_stroke.color = TEXT;
+        style.visuals.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0, BORDER);
+        style.visuals.widgets.inactive.weak_bg_fill = BACKGROUND;
+        style.visuals.widgets.hovered.weak_bg_fill = SOFT_GREEN;
+        style.visuals.widgets.active.weak_bg_fill = SOFT_GREEN;
         for widget in [
             &mut style.visuals.widgets.inactive,
             &mut style.visuals.widgets.hovered,
