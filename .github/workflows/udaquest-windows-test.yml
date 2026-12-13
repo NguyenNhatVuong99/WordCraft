@@ -41,9 +41,22 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
           key: ${{ runner.os }}-udaquest-cargo-${{ hashFiles('Cargo.lock') }}
+      - name: Cache compiled Rust dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            target/x86_64-pc-windows-msvc/debug/deps
+            target/x86_64-pc-windows-msvc/debug/build
+            target/x86_64-pc-windows-msvc/debug/.fingerprint
+            target/debug/deps
+            target/debug/build
+            target/debug/.fingerprint
+          key: ${{ runner.os }}-msvc-rust1991-dev-v2-${{ hashFiles('Cargo.lock', '**/Cargo.toml', '.cargo/config.toml') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-msvc-rust1991-dev-v2-${{ hashFiles('Cargo.lock', '**/Cargo.toml', '.cargo/config.toml') }}-
       - name: Build test executable
         shell: pwsh
-        run: cargo build --locked -p wordcraft --bin wordcraft --target x86_64-pc-windows-msvc --config profile.dev.debug=0 --timings
+        run: cargo build --locked -p wordcraft --bin wordcraft --target x86_64-pc-windows-msvc --config profile.dev.debug=0 --config profile.dev.opt-level=0 --config 'profile.dev.package."*".opt-level=1' --timings
       - name: Collect test files
         shell: pwsh
         run: |
