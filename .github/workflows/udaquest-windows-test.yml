@@ -5,7 +5,7 @@ on:
   push:
     branches: [udaquest/windows-test-build]
     paths:
-      - '.github/workflows/udaquest-windows-test.yml'
+      - 'docs/uda-quest/BUILD_REQUEST.txt'
 
 permissions:
   contents: read
@@ -42,6 +42,7 @@ jobs:
             ~/.cargo/git
           key: ${{ runner.os }}-udaquest-cargo-${{ hashFiles('Cargo.lock') }}
       - name: Cache compiled Rust dependencies
+        id: compiled-cache
         uses: actions/cache@v4
         with:
           path: |
@@ -54,9 +55,23 @@ jobs:
           key: ${{ runner.os }}-msvc-rust1991-dev-v2-${{ hashFiles('Cargo.lock', '**/Cargo.toml', '.cargo/config.toml') }}-${{ github.sha }}
           restore-keys: |
             ${{ runner.os }}-msvc-rust1991-dev-v2-${{ hashFiles('Cargo.lock', '**/Cargo.toml', '.cargo/config.toml') }}-
+      - name: Report cache status
+        shell: pwsh
+        run: |
+          Write-Host "Compiled cache exact hit: ${{ steps.compiled-cache.outputs.cache-hit }}"
+          Write-Host "Matched cache key: ${{ steps.compiled-cache.outputs.cache-matched-key }}"
+          Get-ChildItem target -ErrorAction SilentlyContinue
       - name: Build test executable
         shell: pwsh
         run: cargo build --locked -p wordcraft --bin wordcraft --target x86_64-pc-windows-msvc --config profile.dev.debug=0 --config profile.dev.opt-level=0 --config 'profile.dev.package."*".opt-level=1' --timings
+      - name: Upload compilation timing report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: UDAQuest-Cargo-Timings
+          path: target/cargo-timings/*.html
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Collect test files
         shell: pwsh
         run: |
