@@ -24,29 +24,51 @@ pub const GAP: f32 = 12.0;
 pub const PADDING: i8 = 16;
 pub const ACTION_HEIGHT: f32 = 40.0;
 
+pub fn primary() -> Color32 { super::runtime::color("primary", PRIMARY) }
+pub fn accent() -> Color32 { super::runtime::color("accent", ACCENT) }
+pub fn background() -> Color32 { super::runtime::color("background", BACKGROUND) }
+pub fn surface() -> Color32 { super::runtime::color("surface", SURFACE) }
+pub fn soft_green() -> Color32 { super::runtime::color("soft_green", SOFT_GREEN) }
+pub fn soft_orange() -> Color32 { super::runtime::color("soft_orange", SOFT_ORANGE) }
+pub fn text() -> Color32 { super::runtime::color("text", TEXT) }
+pub fn muted() -> Color32 { super::runtime::color("muted", MUTED) }
+pub fn border() -> Color32 { super::runtime::color("border", BORDER) }
+pub fn success() -> Color32 { super::runtime::color("success", SUCCESS) }
+pub fn warning() -> Color32 { super::runtime::color("warning", WARNING) }
+pub fn error() -> Color32 { super::runtime::color("error", ERROR) }
+pub fn panel_title() -> f32 { super::runtime::size("panel_title", PANEL_TITLE, 16.0, 28.0) }
+pub fn lesson_title() -> f32 { super::runtime::size("lesson_title", LESSON_TITLE, 14.0, 26.0) }
+pub fn group_title() -> f32 { super::runtime::size("group_title", GROUP_TITLE, 12.0, 22.0) }
+pub fn body() -> f32 { super::runtime::size("body", BODY, 11.0, 18.0) }
+pub fn supporting() -> f32 { super::runtime::size("supporting", SUPPORTING, 10.0, 16.0) }
+pub fn icon() -> f32 { super::runtime::size("icon", ICON, 16.0, 30.0) }
+pub fn space() -> f32 { super::runtime::size("space", SPACE, 4.0, 12.0) }
+pub fn gap() -> f32 { super::runtime::size("gap", GAP, 6.0, 18.0) }
+pub fn action_height() -> f32 { super::runtime::size("action_height", ACTION_HEIGHT, 32.0, 52.0) }
+
 /// Apply only inside a child UI. Never mutate the Context or WordCraft theme.
 pub fn scope<R>(ui: &mut Ui, render: impl FnOnce(&mut Ui) -> R) -> egui::InnerResponse<R> {
     ui.scope(|ui| {
         let style = ui.style_mut();
-        style.override_font_id = Some(egui::FontId::proportional(BODY));
-        style.visuals.override_text_color = Some(TEXT);
+        style.override_font_id = Some(egui::FontId::proportional(body()));
+        style.visuals.override_text_color = Some(text());
         style.visuals.dark_mode = false;
-        style.visuals.panel_fill = BACKGROUND;
-        style.visuals.window_fill = BACKGROUND;
-        style.visuals.extreme_bg_color = BORDER;
-        style.visuals.faint_bg_color = SURFACE;
-        style.spacing.item_spacing = egui::vec2(GAP, SPACE);
-        style.spacing.button_padding = egui::vec2(GAP, SPACE);
-        style.visuals.selection.stroke.color = PRIMARY;
-        style.visuals.widgets.noninteractive.fg_stroke.color = TEXT;
-        style.visuals.widgets.inactive.fg_stroke.color = TEXT;
-        style.visuals.widgets.hovered.fg_stroke.color = TEXT;
-        style.visuals.widgets.active.fg_stroke.color = TEXT;
-        style.visuals.widgets.open.fg_stroke.color = TEXT;
-        style.visuals.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0, BORDER);
-        style.visuals.widgets.inactive.weak_bg_fill = BACKGROUND;
-        style.visuals.widgets.hovered.weak_bg_fill = SOFT_GREEN;
-        style.visuals.widgets.active.weak_bg_fill = SOFT_GREEN;
+        style.visuals.panel_fill = background();
+        style.visuals.window_fill = background();
+        style.visuals.extreme_bg_color = border();
+        style.visuals.faint_bg_color = surface();
+        style.spacing.item_spacing = egui::vec2(gap(), space());
+        style.spacing.button_padding = egui::vec2(gap(), space());
+        style.visuals.selection.stroke.color = primary();
+        style.visuals.widgets.noninteractive.fg_stroke.color = text();
+        style.visuals.widgets.inactive.fg_stroke.color = text();
+        style.visuals.widgets.hovered.fg_stroke.color = text();
+        style.visuals.widgets.active.fg_stroke.color = text();
+        style.visuals.widgets.open.fg_stroke.color = text();
+        style.visuals.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0, border());
+        style.visuals.widgets.inactive.weak_bg_fill = background();
+        style.visuals.widgets.hovered.weak_bg_fill = soft_green();
+        style.visuals.widgets.active.weak_bg_fill = soft_green();
         for widget in [
             &mut style.visuals.widgets.inactive,
             &mut style.visuals.widgets.hovered,
@@ -55,12 +77,12 @@ pub fn scope<R>(ui: &mut Ui, render: impl FnOnce(&mut Ui) -> R) -> egui::InnerRe
         ] {
             widget.corner_radius = egui::CornerRadius::same(RADIUS);
         }
-        style.visuals.widgets.inactive.bg_fill = BACKGROUND;
-        style.visuals.widgets.inactive.bg_stroke = egui::Stroke::new(1.0, BORDER);
-        style.visuals.widgets.hovered.bg_fill = SOFT_GREEN;
-        style.visuals.widgets.hovered.bg_stroke = egui::Stroke::new(1.0, PRIMARY);
-        style.visuals.widgets.active.bg_fill = SOFT_GREEN;
-        style.visuals.widgets.active.bg_stroke = egui::Stroke::new(2.0, PRIMARY);
+        style.visuals.widgets.inactive.bg_fill = background();
+        style.visuals.widgets.inactive.bg_stroke = egui::Stroke::new(1.0, border());
+        style.visuals.widgets.hovered.bg_fill = soft_green();
+        style.visuals.widgets.hovered.bg_stroke = egui::Stroke::new(1.0, primary());
+        style.visuals.widgets.active.bg_fill = soft_green();
+        style.visuals.widgets.active.bg_stroke = egui::Stroke::new(2.0, primary());
         render(ui)
     })
 }
