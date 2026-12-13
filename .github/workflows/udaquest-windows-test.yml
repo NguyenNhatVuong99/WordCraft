@@ -2,6 +2,10 @@ name: UDA Quest - Windows Test Build
 
 on:
   workflow_dispatch:
+  push:
+    branches: [udaquest/windows-test-build]
+    paths:
+      - '.github/workflows/udaquest-windows-test.yml'
 
 permissions:
   contents: read
