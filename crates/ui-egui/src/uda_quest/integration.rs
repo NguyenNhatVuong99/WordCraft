@@ -95,6 +95,7 @@ fn navigation(ui: &mut Ui, label: &str, icon: Icon, enabled: bool, selected: boo
         enabled,
         egui::Button::new(RichText::new(format!("\n\n{label}")).size(t::body()).strong().color(if enabled { t::text() } else { t::muted() }))
             .selected(selected)
+            .fill(if selected { t::soft_green() } else { t::background() })
             .min_size(vec2(super::runtime::size("navigation_width", 92.0, 76.0, 120.0), 70.0)),
     );
     let rect = egui::Rect::from_center_size(egui::pos2(response.rect.center().x, response.rect.top() + 22.0), vec2(t::icon(), t::icon()));
