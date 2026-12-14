@@ -70,8 +70,8 @@ pub fn status(ui: &mut Ui, status: LessonStatus) -> Response {
 /// None means there is no approved threshold, rather than a fabricated percentage.
 pub fn progress(ui: &mut Ui, current: u32, target: Option<u32>) {
     if let Some(target) = target.filter(|v| *v > 0) {
-        ui.label(RichText::new(format!("XP: {current} / {target}")).strong());
-        ui.add(egui::ProgressBar::new((current as f32 / target as f32).clamp(0.0, 1.0)).fill(t::primary()).show_percentage());
+        ui.label(RichText::new(format!("XP: {current} / {target}")).size(t::supporting()).color(t::muted()));
+        ui.add(egui::ProgressBar::new((current as f32 / target as f32).clamp(0.0, 1.0)).fill(t::primary()).desired_width(ui.available_width()));
     } else {
         ui.label(format!("XP: {current}"));
     }
@@ -147,9 +147,13 @@ pub fn step(ui: &mut Ui, number: usize, title: &str, description: &str, state: S
         StepState::Current => (t::soft_green(), t::primary(), number.to_string()),
         StepState::Completed => (t::background(), t::primary(), "✓".to_owned()),
     };
-    egui::Frame::new().fill(fill).corner_radius(t::RADIUS).inner_margin(t::gap()).show(ui, |ui| {
+    egui::Frame::new().fill(fill).stroke(egui::Stroke::new(1.0, if matches!(state, StepState::Current) { t::primary() } else { t::border() })).corner_radius(t::RADIUS).inner_margin(t::gap()).show(ui, |ui| {
+        ui.set_width(ui.available_width());
         ui.horizontal_top(|ui| {
-            ui.label(RichText::new(marker).size(t::icon()).color(ink));
+            let (rect, _) = ui.allocate_exact_size(egui::vec2(30.0, 30.0), egui::Sense::hover());
+            let active = !matches!(state, StepState::Pending);
+            ui.painter().circle_filled(rect.center(), 15.0, if active { t::primary() } else { t::surface() });
+            ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, marker, egui::FontId::proportional(t::body()), if active { Color32::WHITE } else { ink });
             ui.vertical(|ui| {
                 ui.label(RichText::new(format!("Bước {number}: {title}")).size(t::group_title()).strong().color(ink));
                 ui.label(description);
