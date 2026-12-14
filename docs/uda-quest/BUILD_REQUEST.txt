@@ -1,1 +1,1 @@
-Windows test build 04: P3.06 roadmap and mockup sample detail, no learning engine or fabricated progress.
+Windows test build 05: compact detail and navigable learning screen previews (P3.07–P3.09). No document actions or grading.
