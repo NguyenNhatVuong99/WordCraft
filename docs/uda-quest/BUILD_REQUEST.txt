@@ -1,0 +1,1 @@
+Windows test build 06: all eleven reference UI mockups, including explicit result previews, selected ribbon state. No grading or document actions.

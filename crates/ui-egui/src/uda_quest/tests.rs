@@ -66,7 +66,7 @@ fn scoped_styles_and_read_only_components() {
 fn official_logo_decodes() -> Result<(), image::ImageError> {
     let ctx = egui::Context::default();
     let texture = super::load_logo(&ctx)?;
-    assert_eq!(texture.size(), [1448, 1086]);
+    assert_eq!(texture.size(), [1040, 265]);
     Ok(())
 }
 

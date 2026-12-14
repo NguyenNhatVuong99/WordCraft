@@ -1,3 +1,15 @@
+# Quy định bổ sung — Visual Feedback Loop (ưu tiên cho nhiệm vụ UI UDA Quest)
+
+- 11 ảnh trong docs/uda-quest/design là nguồn thiết kế chính thức.
+- Với nhiệm vụ visual được chủ dự án giao, được phép chạy incremental Debug build, ứng dụng và screenshot harness; quy định này thay thế giới hạn cargo check-only bên dưới cho nhiệm vụ visual.
+- Trước khi sửa UI: xác định viewport, DPI, font, vùng crop và trạng thái dữ liệu kiểm thử của từng mockup.
+- Tạo scene driver chỉ dành cho debug/test; không đưa dữ liệu giả hoặc đường dẫn kiểm thử vào bản phát hành.
+- Chạy tools/visual/compare.py với ảnh tham chiếu và ảnh thực tế cùng kích thước. Không resize để ép kết quả.
+- Đọc diff/overlay, sửa component, chụp lại và lặp. SSIM >= 0.98 là mục tiêu hỗ trợ, không thay thế kiểm tra layout, clipping, font, icon và tương tác.
+- Không cargo clean, không chạy build cạnh tranh, không build Release trong vòng lặp. Release chỉ sau nghiệm thu.
+- Báo cáo riêng từng mockup: chưa chạy / fail / pass; lưu ảnh và kết quả thật. Không tự nhận đạt 100% khi thiếu screenshot.
+- Nếu môi trường không chạy được ứng dụng, ghi rõ blocker và không giả lập kết quả nghiệm thu.
+
 # AGENTS.md — UDA Quest
 
 ## 0. Quy trình phát triển tối giản — áp dụng hiện hành
