@@ -141,7 +141,7 @@ pub(crate) fn panel(ui: &mut Ui, state: &mut QuestUi) {
                         });
                     });
                 egui::Panel::top("uda-quest-header").resizable(false)
-                    .frame(egui::Frame::new().fill(t::soft_green()).inner_margin(t::space())).show(ui, |ui| {
+                    .frame(egui::Frame::new().fill(t::soft_green()).inner_margin(t::PADDING)).show(ui, |ui| {
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                             if ui.button(RichText::new("›").color(t::primary())).on_hover_text("Thu gọn UDA Quest").clicked() {
                                 state.collapsed = true;
@@ -154,7 +154,7 @@ pub(crate) fn panel(ui: &mut Ui, state: &mut QuestUi) {
                                         let (title, subtitle) = match state.screen {
                                             Screen::Empty => ("Bài học", "Chưa chọn bài học"),
                                             Screen::List => ("Danh sách bài học", "Tin học văn phòng – Microsoft Word"),
-                                            Screen::Detail => ("Định dạng tiêu đề", "Buổi 1 • Bài minh họa"),
+                                            Screen::Detail => ("Định dạng tiêu đề", "Chương 1 • Bài 1"),
                                             Screen::Learning(mode) => (mode.title(), "Định dạng tiêu đề • Bài minh họa"),
                                             Screen::ResultPreview(_) => ("Kết quả", "Định dạng tiêu đề • Xem trước"),
                                         };
@@ -193,8 +193,9 @@ pub(crate) fn panel(ui: &mut Ui, state: &mut QuestUi) {
                         Screen::Empty => {}
                     }
                     ui.set_min_height(ui.available_height());
-                    ui.add_space((ui.available_height() * 0.16).max(t::space()));
+                    ui.add_space((ui.available_height() * 0.22).max(t::space()));
                     ui.vertical_centered(|ui| {
+                        ui.set_max_width(320.0);
                         empty_illustration(ui);
                         ui.add_space(t::PADDING as f32);
                         ui.label(RichText::new("Chọn một bài học để bắt đầu").size(t::lesson_title()).strong().color(t::text()));
