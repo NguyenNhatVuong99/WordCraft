@@ -8,21 +8,21 @@ pub(super) fn list(ui: &mut Ui) -> bool {
         ui.set_width(ui.available_width());
         components::card(ui, |ui| {
             ui.label(RichText::new("Tiến độ học phần").strong().color(t::text()));
-            ui.label(RichText::new("Chưa có dữ liệu tiến độ").size(t::supporting()).color(t::muted()));
+            ui.label(RichText::new("— / — bài").size(t::supporting()).color(t::muted()));
         });
         ui.add_space(t::space());
-        for i in 1..=3 {
-            egui::Frame::new().fill(t::soft_green()).corner_radius(t::RADIUS).inner_margin(t::space()).show(ui, |ui| {
+        for (i, chapter) in ["Soạn thảo văn bản", "Chèn đối tượng", "Thiết kế trang", "In ấn và chia sẻ"].into_iter().enumerate() {
+            egui::Frame::new().fill(if i == 0 { t::soft_green() } else { t::surface() }).corner_radius(t::RADIUS).inner_margin(t::space()).show(ui, |ui| {
                 ui.set_width(ui.available_width());
-                egui::CollapsingHeader::new(RichText::new(format!("Buổi {i}")).size(t::group_title()).strong().color(t::text()))
-                    .id_salt(("quest-session", i)).default_open(i == 1).show(ui, |ui| {
-                        if i == 1 {
-                            let label = RichText::new("○  Định dạng tiêu đề  ›\nBài minh họa giao diện").size(t::body()).color(t::text());
+                egui::CollapsingHeader::new(RichText::new(format!("Chương {}: {chapter}", i + 1)).size(t::group_title()).strong().color(t::text()))
+                    .id_salt(("quest-session", i)).default_open(i == 0).show(ui, |ui| {
+                        if i == 0 {
+                            let label = RichText::new("○  Bài 1: Định dạng tiêu đề  ›\nIn đậm, định dạng chữ cơ bản").size(t::body()).color(t::text());
                             if ui.add(egui::Button::new(label).wrap().fill(t::background()).min_size(vec2(ui.available_width(), 56.0))).clicked() {
                                 selected = true;
                             }
                         }
-                        ui.label(RichText::new("Nội dung chính thức chưa được duyệt").size(t::supporting()).color(t::muted()));
+                        if i == 0 { for title in ["Bài 2: Định dạng đoạn văn", "Bài 3: Đánh sách và ký hiệu", "Bài 4: Chèn hình ảnh", "Bài 5: Tạo bảng"] { ui.add_enabled(false, egui::Button::new(title).min_size(vec2(ui.available_width(), 32.0))); } }
                     });
             });
             ui.add_space(t::space());
@@ -53,7 +53,7 @@ pub(super) fn detail(ui: &mut Ui) -> Option<super::learning::Mode> {
         ui.add_space(t::space());
         components::card(ui, |ui| {
             ui.label(RichText::new("Thành tích tốt nhất").strong().color(t::text()));
-            ui.label(RichText::new("Chưa có kết quả đánh giá").size(t::supporting()).color(t::muted()));
+            ui.label(RichText::new("— / 10     ·     — XP").size(t::supporting()).color(t::muted()));
         });
         ui.label(RichText::new("Nội dung minh họa từ mockup, chưa phải bài tập chính thức.").size(t::supporting()).color(t::muted()));
     });
