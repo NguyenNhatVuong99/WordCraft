@@ -42,8 +42,8 @@ pub(super) fn body(ui: &mut Ui, mode: Mode) {
                 }
             }
             Mode::Challenge => {
-                components::feedback(ui, "Yêu cầu", "In đậm toàn bộ tiêu đề “BÁO CÁO THỰC TẬP”.\nGiữ nguyên nội dung và các định dạng khác của văn bản.", true);
-                ui.label(RichText::new("Tự thực hiện nhiệm vụ, không có hướng dẫn từng bước.").color(t::text()));
+                egui::Frame::new().fill(t::soft_orange()).stroke(egui::Stroke::new(1.0, t::accent())).corner_radius(t::RADIUS).inner_margin(t::PADDING).show(ui, |ui| { ui.set_width(ui.available_width()); ui.label(RichText::new("Yêu cầu").size(t::lesson_title()).strong().color(t::accent())); ui.label("• In đậm toàn bộ tiêu đề “BÁO CÁO THỰC TẬP”."); ui.label("• Giữ nguyên nội dung và các định dạng khác của văn bản."); });
+                ui.label(RichText::new("Hãy hoàn thành thử thách này một cách độc lập.").color(t::text()));
             }
         }
     });
@@ -54,7 +54,7 @@ pub(super) fn footer(ui: &mut Ui, mode: Mode) {
         Mode::Demo => {
             ui.horizontal_wrapped(|ui| {
                 components::action(ui, "Phát / Tạm dừng", ActionStyle::Secondary, false);
-                components::action(ui, "Xem lại", ActionStyle::Secondary, false);
+                components::action(ui, "Xem lại", ActionStyle::Ghost, false);
                 ui.add_enabled(false, egui::Button::new("Tốc độ: 1×"));
             });
         }
