@@ -51,7 +51,7 @@ pub(super) fn body(ui: &mut Ui, view: &ResultView<'_>) {
                 });
             });
         });
-        ui.label(RichText::new("Tiêu chí đánh giá").size(t::group_title()).strong().color(t::text()));
+        ui.label(RichText::new(if passed { "Tiêu chí đánh giá" } else { "Kết quả đánh giá" }).size(t::group_title()).strong().color(t::text()));
         components::card(ui, |ui| {
             ui.set_width(ui.available_width());
             for item in view.criteria {
@@ -62,7 +62,7 @@ pub(super) fn body(ui: &mut Ui, view: &ResultView<'_>) {
             }
         });
         if let Some(feedback) = view.feedback {
-            egui::Frame::new().fill(fill).corner_radius(t::RADIUS).inner_margin(t::PADDING).show(ui, |ui| {
+            egui::Frame::new().fill(t::soft_orange()).corner_radius(t::RADIUS).inner_margin(t::PADDING).show(ui, |ui| {
                 ui.label(RichText::new("Phản hồi").strong().color(ink));
                 ui.label(RichText::new(feedback).color(t::text()));
             });
