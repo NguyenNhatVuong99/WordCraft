@@ -72,12 +72,14 @@ pub(super) fn body(ui: &mut Ui, view: &ResultView<'_>) {
 
 pub(super) fn preview(ui: &mut Ui, outcome: Outcome) {
     ui.label(RichText::new("XEM TRƯỚC GIAO DIỆN • Không phải kết quả học tập").size(t::supporting()).strong().color(t::muted()));
+    // Explicit visual fixtures only: these never enter learner progress or assessment storage.
+    let title_state = if outcome == Outcome::Passed { CriterionState::Passed } else { CriterionState::Failed };
     let criteria = [
-        CriterionView { label: "In đậm tiêu đề theo yêu cầu", state: CriterionState::Pending, points: None },
-        CriterionView { label: "Giữ nguyên nội dung văn bản", state: CriterionState::Pending, points: None },
-        CriterionView { label: "Giữ nguyên các định dạng khác", state: CriterionState::Pending, points: None },
+        CriterionView { label: "In đậm tiêu đề theo yêu cầu", state: title_state, points: None },
+        CriterionView { label: "Giữ nguyên nội dung văn bản", state: CriterionState::Passed, points: None },
+        CriterionView { label: "Giữ nguyên các định dạng khác", state: CriterionState::Passed, points: None },
     ];
-    body(ui, &ResultView { outcome, score: None, xp: None, criteria: &criteria, feedback: Some("Nội dung phản hồi sẽ do bộ đánh giá cung cấp sau khi kiểm tra tài liệu.") });
+    body(ui, &ResultView { outcome, score: None, xp: None, criteria: &criteria, feedback: if outcome == Outcome::Failed { Some("Ví dụ phản hồi: Chưa in đậm toàn bộ tiêu đề. Kiểm tra lại định dạng và thử lại.") } else { None } });
 }
 
 pub(super) fn preview_footer(ui: &mut Ui, outcome: Outcome) -> bool {
