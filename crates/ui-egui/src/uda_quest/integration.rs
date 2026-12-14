@@ -78,9 +78,8 @@ pub(crate) fn ribbon(row: &mut RibbonRow<'_>, state: &mut QuestUi) {
                 ui.label(RichText::new(format!("Lv. {}", progress.level)).size(t::lesson_title()).strong().color(t::primary()));
                 components::progress(ui, progress.xp, progress.target);
             } else {
-                ui.label(RichText::new("Level / XP").strong().color(t::text()));
-                ui.label(RichText::new("Chưa khởi tạo").color(t::muted()));
-                ui.label(RichText::new("Chưa có dữ liệu").size(t::supporting()).color(t::muted()));
+                ui.label(RichText::new("Lv. —").size(t::lesson_title()).strong().color(t::muted()));
+                ui.label(RichText::new("XP: —").size(t::body()).color(t::muted()));
             }
             });
         });
@@ -88,18 +87,15 @@ pub(crate) fn ribbon(row: &mut RibbonRow<'_>, state: &mut QuestUi) {
 }
 
 fn navigation(ui: &mut Ui, label: &str, icon: Icon, enabled: bool, selected: bool) -> egui::Response {
-    ui.style_mut().visuals.selection.bg_fill = t::soft_green();
-    ui.style_mut().visuals.widgets.inactive.weak_bg_fill = t::background();
-    ui.style_mut().visuals.widgets.hovered.weak_bg_fill = t::soft_green();
-    let response = ui.add_enabled(
-        enabled,
-        egui::Button::new(RichText::new(format!("\n\n{label}")).size(t::body()).strong().color(if enabled { t::text() } else { t::muted() }))
-            .selected(selected)
-            .fill(if selected { t::soft_green() } else { t::background() })
-            .min_size(vec2(super::runtime::size("navigation_width", 92.0, 76.0, 120.0), 70.0)),
-    );
-    let rect = egui::Rect::from_center_size(egui::pos2(response.rect.center().x, response.rect.top() + 22.0), vec2(t::icon(), t::icon()));
-    icons::paint(ui.painter(), rect, icon, if enabled { t::primary() } else { t::muted() });
+    let width = super::runtime::size("navigation_width", 108.0, 76.0, 120.0);
+    let (rect, response) = ui.allocate_exact_size(vec2(width, 70.0), if enabled { egui::Sense::click() } else { egui::Sense::hover() });
+    let fill = if !enabled { t::surface() } else if selected || response.hovered() { t::soft_green() } else { t::background() };
+    let ink = if enabled { t::text() } else { t::muted() };
+    ui.painter().rect_filled(rect, t::RADIUS, fill);
+    ui.painter().rect_stroke(rect, t::RADIUS, egui::Stroke::new(1.0, t::border()), egui::StrokeKind::Inside);
+    let icon_rect = egui::Rect::from_center_size(egui::pos2(rect.center().x, rect.top() + 23.0), vec2(t::icon(), t::icon()));
+    icons::paint(ui.painter(), icon_rect, icon, ink);
+    ui.painter().text(egui::pos2(rect.center().x, rect.bottom() - 15.0), egui::Align2::CENTER_CENTER, label, egui::FontId::proportional(t::body()), ink);
     response
 }
 
