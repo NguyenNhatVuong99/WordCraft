@@ -90,10 +90,13 @@ pub fn criterion(ui: &mut Ui, label: &str, state: CriterionState) {
         CriterionState::Passed => ("✓", "Đạt", t::primary()),
         CriterionState::Failed => ("×", "Chưa đạt", t::error()),
     };
-    ui.horizontal_wrapped(|ui| {
-        ui.label(RichText::new(mark).color(ink));
-        ui.label(label);
-        ui.label(RichText::new(result).color(ink));
+    egui::Frame::new().fill(match state { CriterionState::Passed => t::soft_green(), CriterionState::Failed => Color32::from_rgb(255, 235, 235), CriterionState::Pending => t::surface() }).corner_radius(t::RADIUS).inner_margin(t::space()).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        ui.horizontal_wrapped(|ui| {
+            ui.label(RichText::new(mark).strong().color(ink));
+            ui.label(label);
+            ui.label(RichText::new(result).strong().color(ink));
+        });
     });
 }
 
