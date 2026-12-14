@@ -18,7 +18,7 @@ pub(crate) struct ProgressView {
 }
 
 #[derive(Default, Clone, Copy, PartialEq, Eq)]
-enum Screen { #[default] Empty, List, Detail, Learning(super::learning::Mode) }
+enum Screen { #[default] Empty, List, Detail, Learning(super::learning::Mode), ResultPreview(super::results::Outcome) }
 
 #[derive(Default)]
 pub(crate) struct QuestUi {
@@ -60,7 +60,7 @@ pub(crate) fn ribbon(row: &mut RibbonRow<'_>, state: &mut QuestUi) {
                     state.screen = Screen::List;
                 }
                 for (mode, icon) in [(super::learning::Mode::Demo, Icon::Play), (super::learning::Mode::Guided, Icon::Pointer), (super::learning::Mode::Challenge, Icon::Trophy)] {
-                    let enabled = matches!(state.screen, Screen::Detail | Screen::Learning(_));
+                    let enabled = matches!(state.screen, Screen::Detail | Screen::Learning(_) | Screen::ResultPreview(_));
                     if navigation(ui, mode.title(), icon, enabled, state.screen == Screen::Learning(mode)).clicked() && !ui.is_sizing_pass() {
                         state.screen = Screen::Learning(mode);
                         state.visible = true;
@@ -132,6 +132,12 @@ pub(crate) fn panel(ui: &mut Ui, state: &mut QuestUi) {
                                     Screen::Empty => {
                                         if components::action(ui, "Danh sách bài", components::ActionStyle::Primary, true).clicked() { state.screen = Screen::List; }
                                     }
+                                    Screen::ResultPreview(outcome) => {
+                                        if super::results::preview_footer(ui, outcome) { state.screen = Screen::List; }
+                                        if components::action(ui, "Quay lại thử thách", components::ActionStyle::Secondary, true).clicked() {
+                                            state.screen = Screen::Learning(super::learning::Mode::Challenge);
+                                        }
+                                    }
                                     Screen::Detail | Screen::List => {}
                                 }
                             });
@@ -153,6 +159,7 @@ pub(crate) fn panel(ui: &mut Ui, state: &mut QuestUi) {
                                             Screen::List => ("Danh sách bài học", "Tin học văn phòng – Microsoft Word"),
                                             Screen::Detail => ("Định dạng tiêu đề", "Buổi 1 • Bài minh họa"),
                                             Screen::Learning(mode) => (mode.title(), "Định dạng tiêu đề • Bài minh họa"),
+                                            Screen::ResultPreview(_) => ("Kết quả", "Định dạng tiêu đề • Xem trước"),
                                         };
                                         ui.label(RichText::new(title).size(t::panel_title()).strong().color(t::text()));
                                         ui.label(RichText::new(subtitle).size(t::supporting()).color(t::muted()));
@@ -161,7 +168,7 @@ pub(crate) fn panel(ui: &mut Ui, state: &mut QuestUi) {
                             });
                         });
                     });
-                egui::ScrollArea::vertical().id_salt(match state.screen { Screen::Empty => "uda-empty", Screen::List => "uda-list", Screen::Detail => "uda-detail", Screen::Learning(mode) => mode.title() }).auto_shrink([false, false]).show(ui, |ui| {
+                egui::ScrollArea::vertical().id_salt(match state.screen { Screen::Empty => "uda-empty", Screen::List => "uda-list", Screen::Detail => "uda-detail", Screen::Learning(mode) => mode.title(), Screen::ResultPreview(_) => "uda-results-preview" }).auto_shrink([false, false]).show(ui, |ui| {
                     match state.screen {
                         Screen::List => {
                             if super::roadmap::list(ui) { state.screen = Screen::Detail; }
@@ -171,7 +178,21 @@ pub(crate) fn panel(ui: &mut Ui, state: &mut QuestUi) {
                             if let Some(mode) = super::roadmap::detail(ui) { state.screen = Screen::Learning(mode); }
                             return;
                         }
-                        Screen::Learning(mode) => { super::learning::body(ui, mode); return; }
+                        Screen::Learning(mode) => {
+                            super::learning::body(ui, mode);
+                            if mode == super::learning::Mode::Challenge {
+                                egui::Frame::new().inner_margin(t::PADDING).show(ui, |ui| {
+                                    ui.separator();
+                                    ui.label(RichText::new("Kiểm thử giao diện kết quả").strong().color(t::muted()));
+                                    ui.horizontal_wrapped(|ui| {
+                                        if ui.button("Xem trước: Đạt").clicked() { state.screen = Screen::ResultPreview(super::results::Outcome::Passed); }
+                                        if ui.button("Xem trước: Chưa đạt").clicked() { state.screen = Screen::ResultPreview(super::results::Outcome::Failed); }
+                                    });
+                                });
+                            }
+                            return;
+                        }
+                        Screen::ResultPreview(outcome) => { super::results::preview(ui, outcome); return; }
                         Screen::Empty => {}
                     }
                     ui.set_min_height(ui.available_height());
