@@ -18,7 +18,7 @@ pub(crate) struct ProgressView {
 }
 
 #[derive(Default, Clone, Copy, PartialEq, Eq)]
-enum Screen { #[default] Empty, List, Detail }
+enum Screen { #[default] Empty, List, Detail, Learning(super::learning::Mode) }
 
 #[derive(Default)]
 pub(crate) struct QuestUi {
@@ -59,8 +59,13 @@ pub(crate) fn ribbon(row: &mut RibbonRow<'_>, state: &mut QuestUi) {
                     state.collapsed = false;
                     state.screen = Screen::List;
                 }
-                for (label, icon) in [("Xem mẫu", Icon::Play), ("Làm theo", Icon::Pointer), ("Thử thách", Icon::Trophy)] {
-                    navigation(ui, label, icon, false, false).on_disabled_hover_text("Chọn bài học để sử dụng chế độ này.");
+                for (mode, icon) in [(super::learning::Mode::Demo, Icon::Play), (super::learning::Mode::Guided, Icon::Pointer), (super::learning::Mode::Challenge, Icon::Trophy)] {
+                    let enabled = matches!(state.screen, Screen::Detail | Screen::Learning(_));
+                    if navigation(ui, mode.title(), icon, enabled, state.screen == Screen::Learning(mode)).clicked() && !ui.is_sizing_pass() {
+                        state.screen = Screen::Learning(mode);
+                        state.visible = true;
+                        state.collapsed = false;
+                    }
                 }
             });
         });
@@ -117,8 +122,17 @@ pub(crate) fn panel(ui: &mut Ui, state: &mut QuestUi) {
                     .frame(egui::Frame::new().fill(t::background())).show(ui, |ui| {
                         components::footer(ui, |ui| {
                             ui.with_layout(Layout::top_down_justified(Align::Center), |ui| {
-                                if state.screen != Screen::List && components::action(ui, "Danh sách bài", components::ActionStyle::Primary, true).clicked() {
-                                    state.screen = Screen::List;
+                                match state.screen {
+                                    Screen::Learning(mode) => {
+                                        super::learning::footer(ui, mode);
+                                        if components::action(ui, "Quay lại bài học", components::ActionStyle::Secondary, true).clicked() {
+                                            state.screen = Screen::Detail;
+                                        }
+                                    }
+                                    Screen::Empty => {
+                                        if components::action(ui, "Danh sách bài", components::ActionStyle::Primary, true).clicked() { state.screen = Screen::List; }
+                                    }
+                                    Screen::Detail | Screen::List => {}
                                 }
                             });
                         });
@@ -137,7 +151,8 @@ pub(crate) fn panel(ui: &mut Ui, state: &mut QuestUi) {
                                         let (title, subtitle) = match state.screen {
                                             Screen::Empty => ("Bài học", "Chưa chọn bài học"),
                                             Screen::List => ("Danh sách bài học", "Tin học văn phòng – Microsoft Word"),
-                                            Screen::Detail => ("Bài minh họa: Định dạng tiêu đề", "Buổi 1 • Xem trước giao diện"),
+                                            Screen::Detail => ("Định dạng tiêu đề", "Buổi 1 • Bài minh họa"),
+                                            Screen::Learning(mode) => (mode.title(), "Định dạng tiêu đề • Bài minh họa"),
                                         };
                                         ui.label(RichText::new(title).size(t::panel_title()).strong().color(t::text()));
                                         ui.label(RichText::new(subtitle).size(t::supporting()).color(t::muted()));
@@ -146,16 +161,17 @@ pub(crate) fn panel(ui: &mut Ui, state: &mut QuestUi) {
                             });
                         });
                     });
-                egui::ScrollArea::vertical().id_salt("uda-empty-scroll").auto_shrink([false, false]).show(ui, |ui| {
+                egui::ScrollArea::vertical().id_salt(match state.screen { Screen::Empty => "uda-empty", Screen::List => "uda-list", Screen::Detail => "uda-detail", Screen::Learning(mode) => mode.title() }).auto_shrink([false, false]).show(ui, |ui| {
                     match state.screen {
                         Screen::List => {
                             if super::roadmap::list(ui) { state.screen = Screen::Detail; }
                             return;
                         }
                         Screen::Detail => {
-                            super::roadmap::detail(ui);
+                            if let Some(mode) = super::roadmap::detail(ui) { state.screen = Screen::Learning(mode); }
                             return;
                         }
+                        Screen::Learning(mode) => { super::learning::body(ui, mode); return; }
                         Screen::Empty => {}
                     }
                     ui.set_min_height(ui.available_height());
