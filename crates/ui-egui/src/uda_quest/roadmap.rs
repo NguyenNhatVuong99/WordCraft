@@ -31,7 +31,9 @@ pub(super) fn list(ui: &mut Ui) -> bool {
     selected
 }
 
-pub(super) fn detail(ui: &mut Ui) {
+pub(super) fn detail(ui: &mut Ui) -> Option<super::learning::Mode> {
+    use super::learning::Mode;
+    let mut chosen = None;
     egui::Frame::new().inner_margin(t::PADDING).show(ui, |ui| {
         ui.set_width(ui.available_width());
         ui.label(RichText::new("Mục tiêu").size(t::group_title()).strong().color(t::primary()));
@@ -41,13 +43,12 @@ pub(super) fn detail(ui: &mut Ui) {
         ui.label(RichText::new("• In đậm toàn bộ tiêu đề “BÁO CÁO THỰC TẬP”.").color(t::text()));
         ui.label(RichText::new("• Giữ nguyên nội dung và định dạng hai đoạn còn lại.").color(t::text()));
         ui.add_space(t::gap());
-        for (title, description, icon, guided) in [
-            ("Xem mẫu", "Quan sát máy thực hiện nhiệm vụ.", Icon::Play, false),
-            ("Làm theo", "Thực hành từng bước với hướng dẫn.", Icon::Pointer, true),
-            ("Thử thách", "Tự thực hiện và nhận điểm đánh giá.", Icon::Trophy, false),
+        for (mode, title, description, icon, guided) in [
+            (Mode::Demo, "Xem mẫu", "Quan sát máy thực hiện nhiệm vụ.", Icon::Play, false),
+            (Mode::Guided, "Làm theo", "Thực hành từng bước với hướng dẫn.", Icon::Pointer, true),
+            (Mode::Challenge, "Thử thách", "Tự thực hiện và nhận điểm đánh giá.", Icon::Trophy, false),
         ] {
-            components::mode_card(ui, title, description, icon, guided, false)
-                .on_disabled_hover_text("Chưa kết nối chức năng học tập.");
+            if components::mode_card(ui, title, description, icon, guided, true).clicked() { chosen = Some(mode); }
         }
         ui.add_space(t::space());
         components::card(ui, |ui| {
@@ -56,4 +57,5 @@ pub(super) fn detail(ui: &mut Ui) {
         });
         ui.label(RichText::new("Nội dung minh họa từ mockup, chưa phải bài tập chính thức.").size(t::supporting()).color(t::muted()));
     });
+    chosen
 }
