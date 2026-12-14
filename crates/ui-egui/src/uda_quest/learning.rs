@@ -18,15 +18,22 @@ pub(super) fn body(ui: &mut Ui, mode: Mode) {
         match mode {
             Mode::Demo | Mode::Guided => {
                 components::card(ui, |ui| {
-                    ui.label(RichText::new("Tiến độ bước").strong().color(t::text()));
-                    ui.label(RichText::new("Chưa bắt đầu").color(t::muted()));
+                    ui.set_width(ui.available_width());
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(RichText::new("Tiến độ").size(t::group_title()).strong().color(t::text()));
+                        ui.label(RichText::new("0 / 3 bước").color(t::muted()));
+                    });
+                    ui.add(egui::ProgressBar::new(0.0).fill(t::primary()).desired_width(ui.available_width()));
                 });
                 let (title, description) = if mode == Mode::Demo {
                     ("Trình diễn", "Quan sát cách chọn tiêu đề và áp dụng In đậm.")
                 } else {
                     ("Hướng dẫn", "Chọn tiêu đề, sau đó nhấn Ctrl + B hoặc chọn In đậm.")
                 };
+                ui.add_space(t::space());
                 components::feedback(ui, title, description, false);
+                ui.add_space(t::space());
+                ui.label(RichText::new("Các bước thực hiện").size(t::group_title()).strong().color(t::text()));
                 for (i, (title, description)) in [
                     ("Chọn tiêu đề", "BÁO CÁO THỰC TẬP"),
                     ("Áp dụng In đậm", "Ctrl + B hoặc nút Bold"),
@@ -36,7 +43,8 @@ pub(super) fn body(ui: &mut Ui, mode: Mode) {
                 }
                 if mode == Mode::Guided {
                     egui::Frame::new().fill(t::soft_orange()).corner_radius(t::RADIUS).inner_margin(t::space()).show(ui, |ui| {
-                        ui.label(RichText::new("Gợi ý").strong().color(t::text()));
+                        ui.set_width(ui.available_width());
+                        ui.label(RichText::new("Gợi ý").size(t::group_title()).strong().color(t::accent()));
                         ui.label("Bạn có thể nhấn Ctrl + B để in đậm nhanh.");
                     });
                 }
