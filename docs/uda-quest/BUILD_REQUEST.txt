@@ -1,1 +1,1 @@
-Windows test build 05: compact detail and navigable learning screen previews (P3.07–P3.09). No document actions or grading.
+Windows test build 06: all eleven reference UI mockups, including explicit result previews, selected ribbon state. No grading or document actions.
