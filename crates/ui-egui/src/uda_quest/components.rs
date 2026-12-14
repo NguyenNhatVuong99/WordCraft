@@ -126,7 +126,7 @@ pub fn mode_card(ui: &mut Ui, title: &str, description: &str, icon: super::icons
             .wrap()
             .fill(if guided { t::soft_orange() } else { t::soft_green() })
             .stroke(egui::Stroke::new(1.0, t::border()))
-            .min_size(egui::vec2(ui.available_width(), 64.0)),
+            .min_size(egui::vec2(ui.available_width(), 52.0)),
     )
 }
 
