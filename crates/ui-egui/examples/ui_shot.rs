@@ -28,7 +28,21 @@ fn main() {
     let (tx, rx) = std::sync::mpsc::channel::<ControlRequest>();
     let lines: Vec<serde_json::Value> =
         script.lines().filter(|l| !l.trim().is_empty()).map(|l| serde_json::from_str(l).expect("json line")).collect();
-    let doc = if lines.first().is_some_and(|l| l.get("empty").is_some()) {
+    #[cfg(debug_assertions)]
+    let quest_scene = lines.iter().find_map(|l| l.get("udaQuestScene").and_then(|v| v.as_u64()));
+    #[cfg(debug_assertions)]
+    if let Some(scene @ (1 | 2)) = quest_scene {
+        quest_component_scene(scene, &lines);
+        return;
+    }
+    #[cfg(not(debug_assertions))]
+    let quest_scene: Option<u64> = {
+        assert!(!lines.iter().any(|l| l.get("udaQuestScene").is_some()), "UDA Quest scenes require a Debug build");
+        None
+    };
+    let doc = if quest_scene.is_some_and(|n| n >= 6) {
+        quest_fixture_document()
+    } else if quest_scene.is_some() || lines.first().is_some_and(|l| l.get("empty").is_some()) {
         wordcraft_doc::Document::new()
     } else {
         wordcraft_engine::sample::sample_document()
@@ -54,6 +68,17 @@ fn main() {
         None => {}
     }
     let mut app = WordApp::new(Session::new(doc), Services::default()).with_control(ControlChannel::new(rx));
+    #[cfg(debug_assertions)]
+    if let Some(scene) = quest_scene {
+        assert!((3..=11).contains(&scene) && app.uda_quest_visual_scene(scene as u8), "invalid UDA Quest scene");
+        if scene >= 7 {
+            let result = app.session.run("select.range", &serde_json::json!({
+                "anchor": wordcraft_doc::Pos::body(0, 0),
+                "focus": wordcraft_doc::Pos::body(0, "BÁO CÁO THỰC TẬP".len())
+            }));
+            assert!(result.is_ok(), "select fixture title");
+        }
+    }
     if lines.first().is_some_and(|l| l.get("startScreen").is_some()) {
         app.start_screen();
     }
@@ -132,4 +157,84 @@ fn step_n(harness: &mut egui_kittest::Harness<'_, WordApp>, n: usize) {
     for _ in 0..n {
         step(harness);
     }
+}
+
+#[cfg(debug_assertions)]
+fn quest_component_scene(scene: u64, lines: &[serde_json::Value]) {
+    use wordcraft_ui_egui::uda_quest::{self as quest, components as c, icons, tokens as t};
+    let size = if scene == 1 { egui::vec2(1040.0, 265.0) } else { egui::vec2(1536.0, 1024.0) };
+    let mut logo = None;
+    let mut harness = egui_kittest::Harness::builder().with_size(size).with_pixels_per_point(1.0).wgpu().build_ui(move |ui| {
+        if !READY.load(std::sync::atomic::Ordering::Relaxed) { return; }
+        if logo.is_none() { logo = Some(quest::load_logo(ui.ctx()).expect("official logo")); }
+        if scene == 1 {
+            // Render the actual loaded asset at its native pixel size; no resampling.
+            if let Some(texture) = &logo {
+                let painter = ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("quest-logo-fixture")));
+                painter.image(texture.id(), egui::Rect::from_min_size(egui::Pos2::ZERO, size), egui::Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(1.0, 1.0)), egui::Color32::WHITE);
+            }
+            return;
+        }
+        // Design board: actual reusable components, not a reproduction of the design sheet.
+        t::scope(ui, |ui| {
+            if let Some(texture) = &logo { quest::logo(ui, texture, 240.0); }
+            ui.heading("UDA Quest — Design system component evidence");
+            ui.columns(3, |cols| {
+                let ui = &mut cols[0];
+                for (name, color) in [("Primary", t::primary()), ("Accent", t::accent()), ("Surface", t::surface()), ("Soft green", t::soft_green()), ("Soft orange", t::soft_orange()), ("Text", t::text()), ("Muted", t::muted()), ("Border", t::border())] {
+                    ui.horizontal(|ui| {
+                        let (rect, _) = ui.allocate_exact_size(egui::vec2(80.0, 32.0), egui::Sense::hover());
+                        ui.painter().rect_filled(rect, t::RADIUS, color);
+                        ui.label(name);
+                    });
+                }
+                let ui = &mut cols[1];
+                for (label, height) in [("Tiêu đề panel", t::panel_title()), ("Tiêu đề bài học", t::lesson_title()), ("Tiêu đề nhóm", t::group_title()), ("Nội dung", t::body()), ("Chú thích", t::supporting())] {
+                    ui.label(egui::RichText::new(label).size(height));
+                }
+                ui.horizontal(|ui| {
+                    for icon in [icons::Icon::Book, icons::Icon::Play, icons::Icon::Pointer, icons::Icon::Trophy] {
+                        let (rect, _) = ui.allocate_exact_size(egui::Vec2::splat(t::icon()), egui::Sense::hover());
+                        icons::paint(ui.painter(), rect, icon, t::primary());
+                    }
+                });
+                for (text, style, enabled) in [("Nộp bài", c::ActionStyle::Primary, true), ("Làm lại", c::ActionStyle::Secondary, true), ("Kiểm tra", c::ActionStyle::Confirm, true), ("Chưa mở khóa", c::ActionStyle::Ghost, false)] {
+                    c::action(ui, text, style, enabled);
+                }
+                c::progress(ui, 200, Some(500));
+                let ui = &mut cols[2];
+                for (title, icon, guided) in [("Xem mẫu", icons::Icon::Play, false), ("Làm theo", icons::Icon::Pointer, true), ("Thử thách", icons::Icon::Trophy, false)] {
+                    c::mode_card(ui, title, "Nội dung thực hành", icon, guided, true);
+                }
+                for status in [c::LessonStatus::NotStarted, c::LessonStatus::InProgress, c::LessonStatus::Completed, c::LessonStatus::Locked] { c::status(ui, status); }
+                for (i, state) in [c::StepState::Completed, c::StepState::Current, c::StepState::Pending].into_iter().enumerate() { c::step(ui, i + 1, "Thao tác", "Mô tả bước", state); }
+                c::criterion(ui, "Tiêu chí đánh giá", c::CriterionState::Passed);
+                c::feedback(ui, "Phản hồi", "Thử lại thao tác.", true);
+            });
+        });
+    });
+    craft::ui::shell::embed::install(&harness.ctx, craft::ui::testing::install_spec(), &wordcraft_ui_egui::ui_fonts(wordcraft_ui_egui::i18n::Lang::EN)).expect("install UI runtime");
+    READY.store(true, std::sync::atomic::Ordering::Relaxed);
+    for _ in 0..6 { harness.step(); }
+    let shot = lines.iter().find_map(|l| l.get("shot").and_then(|v| v.as_str())).expect("component shot path");
+    harness.render().expect("component render").save(shot).expect("save component screenshot");
+    println!("{shot}");
+}
+
+// Use only a disposable document; never open or change the learner's own file.
+fn quest_fixture_document() -> wordcraft_doc::Document {
+    use wordcraft_doc::{Document, Paragraph, para_block, props::{Align, CharProps}};
+    let mut doc = Document::new();
+    let mut title = Paragraph::with_text("BÁO CÁO THỰC TẬP", CharProps {
+        font: Some("Times New Roman".into()), size: Some(18.0), bold: Some(true), ..Default::default()
+    });
+    title.props.align = Some(Align::Center);
+    let body = CharProps { font: Some("Times New Roman".into()), size: Some(12.0), ..Default::default() };
+    doc.body = vec![
+        para_block(title),
+        para_block(Paragraph::with_text("Sinh viên: Nguyễn Văn An", body.clone())),
+        para_block(Paragraph::with_text("Lớp: IT2308 – Khoa Công nghệ thông tin", body.clone())),
+        para_block(Paragraph::with_text("Báo cáo này trình bày quá trình thực tập tại doanh nghiệp, các công việc được giao, kết quả đạt được và những bài học kinh nghiệm.", body)),
+    ];
+    doc
 }

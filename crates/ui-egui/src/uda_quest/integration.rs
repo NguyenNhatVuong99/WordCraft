@@ -218,3 +218,35 @@ fn empty_illustration(ui: &mut Ui) {
         painter.line_segment([rect.min + vec2(43.0, y), rect.min + vec2(82.0, y)], egui::Stroke::new(4.0, t::border()));
     }
 }
+
+/// Screenshot fixtures only: this API does not exist in Release builds and never runs
+/// on the normal app startup path. No learner state or real document is persisted.
+#[cfg(debug_assertions)]
+impl crate::WordApp {
+    #[doc(hidden)]
+    pub fn uda_quest_visual_scene(&mut self, scene: u8) -> bool {
+        use super::{learning::Mode, results::Outcome};
+        let screen = match scene {
+            3 => Screen::List,
+            4 => Screen::Empty,
+            5 => Screen::List,
+            6 => Screen::Detail,
+            7 => Screen::Learning(Mode::Demo),
+            8 => Screen::Learning(Mode::Guided),
+            9 => Screen::Learning(Mode::Challenge),
+            10 => Screen::ResultPreview(Outcome::Passed),
+            11 => Screen::ResultPreview(Outcome::Failed),
+            _ => return false,
+        };
+        self.ui.tab = TAB.into();
+        self.ui.ribbon_collapsed = false;
+        self.chrome.quest = QuestUi {
+            visible: true,
+            collapsed: false,
+            progress: Some(ProgressView { level: 3, xp: 200, target: Some(500) }),
+            screen,
+            ..Default::default()
+        };
+        true
+    }
+}
